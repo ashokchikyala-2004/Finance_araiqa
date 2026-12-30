@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../controllers/finance/opening_balances_controller.dart';
 import '../../custome_widgets/custom_form_dialog.dart';
+import '../../models/finance/opening_balance_model.dart';
 import '../../theme/app_theme.dart';
 
-class OpeningBalancesView extends StatelessWidget {
+class OpeningBalancesView extends GetView<OpeningBalancesController> {
   const OpeningBalancesView({super.key});
 
   @override
@@ -83,34 +85,7 @@ class OpeningBalancesView extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        Container(
-                          height: 110,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: AppColors.background,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: theme.borderLightGray),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'No data to display',
-                                style: TextStyle(
-                                  color: theme.textDefault,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                'Click "New" to create your first opening balance',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: theme.textLightGray),
-                              ),
-                            ],
-                          ),
-                        ),
+                        Obx(() => _balanceContent(theme)),
                       ],
                     ),
                   ),
@@ -119,6 +94,109 @@ class OpeningBalancesView extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _balanceContent(CustomTheme theme) {
+    if (controller.isLoading.value) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: CircularProgressIndicator(),
+      );
+    }
+    if (controller.errorMessage.value.isNotEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          controller.errorMessage.value,
+          style: TextStyle(color: theme.errorColor),
+        ),
+      );
+    }
+    if (controller.balances.isEmpty) {
+      return Container(
+        height: 110,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: theme.borderLightGray),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'No data to display',
+              style: TextStyle(
+                color: theme.textDefault,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Click "New" to create your first opening balance',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: theme.textLightGray),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (final balance in controller.balances)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _balanceCard(theme, balance),
+          ),
+      ],
+    );
+  }
+
+  Widget _balanceCard(CustomTheme theme, OpeningBalanceModel balance) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: theme.borderLightGray),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  balance.voucherNumber,
+                  style: TextStyle(
+                    color: theme.primaryColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                balance.isPosted ? 'Posted' : 'Draft',
+                style: TextStyle(
+                  color:
+                      balance.isPosted ? theme.textGreen : theme.warningColor,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+              balance.remarks.isNotEmpty ? balance.remarks : 'Opening Balance'),
+          const SizedBox(height: 6),
+          Text(
+              'Debit: ${balance.totalDebit}  ·  Credit: ${balance.totalCredit}',
+              style: TextStyle(color: theme.textLightGray, fontSize: 12)),
+        ],
       ),
     );
   }

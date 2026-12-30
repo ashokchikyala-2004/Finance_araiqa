@@ -10,6 +10,20 @@ class Page1View extends GetView<DashboardController> {
 
   static const _quickActions = [
     (
+      icon: Icons.add,
+      title: 'Journal Entry',
+      subtitle: 'New voucher',
+      actionLabel: 'Create',
+      colorIndex: 0,
+    ),
+    (
+      icon: Icons.account_balance_wallet_outlined,
+      title: 'Petty Cash',
+      subtitle: 'New expense',
+      actionLabel: 'Create',
+      colorIndex: 1,
+    ),
+    (
       icon: Icons.play_circle_outline,
       title: 'Opening Bal.',
       subtitle: 'Initial balances',
@@ -21,21 +35,6 @@ class Page1View extends GetView<DashboardController> {
       title: 'Allocation',
       subtitle: 'Open invoices',
       actionLabel: 'Allocate',
-      colorIndex: 1,
-    ),
-  ];
-
-  static const _ledgers = [
-    (
-      icon: Icons.bar_chart,
-      title: 'Budget',
-      subtitle: 'Unit & financial year budgets',
-      colorIndex: 0,
-    ),
-    (
-      icon: Icons.history,
-      title: 'Finance Period Close',
-      subtitle: 'Review balances & close year',
       colorIndex: 1,
     ),
   ];
@@ -82,52 +81,14 @@ class Page1View extends GetView<DashboardController> {
                   actionLabel: action.actionLabel,
                   color: _accentColor(theme, action.colorIndex),
                   theme: theme,
-                  onTap: () => Get.toNamed(action.title == 'Opening Bal.'
-                      ? Routes.openingBalances
-                      : Routes.invoiceAllocation),
+                  onTap: () => Get.toNamed(switch (action.title) {
+                    'Journal Entry' => Routes.journalEntries,
+                    'Petty Cash' => Routes.pettyCashEntry,
+                    'Opening Bal.' => Routes.openingBalances,
+                    _ => Routes.invoiceAllocation,
+                  }),
                 );
               },
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Finance Controls',
-                    style: TextStyle(
-                      color: theme.textDefault,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Text(
-                  'FY 2026',
-                  style: TextStyle(
-                    color: theme.textLightGray,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Column(
-              children: [
-                for (var index = 0; index < _ledgers.length; index++) ...[
-                  _LedgerTile(
-                    icon: _ledgers[index].icon,
-                    title: _ledgers[index].title,
-                    subtitle: _ledgers[index].subtitle,
-                    color: _accentColor(theme, _ledgers[index].colorIndex),
-                    theme: theme,
-                    onTap: () => Get.toNamed(_ledgers[index].title == 'Budget'
-                        ? Routes.budgets
-                        : Routes.financePeriodClose),
-                  ),
-                  if (index < _ledgers.length - 1) const SizedBox(height: 8),
-                ],
-              ],
             ),
           ],
         ),
@@ -271,36 +232,12 @@ class Page1View extends GetView<DashboardController> {
           ),
           const SizedBox(height: 2),
           Text(
-            'Finance',
+            'Finance Accounts',
             style: TextStyle(
               color: theme.textWhiteLight,
               fontSize: 20,
               fontWeight: FontWeight.w700,
             ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _FinanceAction(
-                  icon: Icons.add,
-                  title: 'Journal Entry',
-                  subtitle: 'New voucher',
-                  theme: theme,
-                  onTap: () => Get.toNamed(Routes.journalEntries),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _FinanceAction(
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: 'Petty Cash',
-                  subtitle: 'New expense',
-                  theme: theme,
-                  onTap: () => Get.toNamed(Routes.pettyCashEntry),
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -359,76 +296,6 @@ class _Dot extends StatelessWidget {
       width: 8,
       height: 8,
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-  }
-}
-
-class _FinanceAction extends StatelessWidget {
-  const _FinanceAction({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.theme,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final CustomTheme theme;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-        decoration: BoxDecoration(
-          color: theme.secondaryColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: theme.primaryColor,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(icon, color: theme.textWhiteLight, size: 18),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: theme.textWhiteLight,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: theme.textWhiteLight.withValues(alpha: 0.75),
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -515,86 +382,6 @@ class _QuickActionTile extends StatelessWidget {
                       color: theme.textLightBlue, size: 16),
                 ],
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LedgerTile extends StatelessWidget {
-  const _LedgerTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    required this.theme,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final CustomTheme theme;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.bgLight,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          height: 68,
-          decoration: BoxDecoration(
-            border: Border.all(color: theme.borderLightGray),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.bgLightBlueLight,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: color, size: 19),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: theme.textDefault,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: theme.textLightGray,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: theme.textLightBlue, size: 20),
             ],
           ),
         ),

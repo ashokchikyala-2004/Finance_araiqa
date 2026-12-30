@@ -244,6 +244,20 @@ class LoginPageView extends GetView<LoginController> {
               ),
             ),
           ),
+          Obx(
+            () => controller.errorMessage.value.isEmpty
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      controller.errorMessage.value,
+                      style: const TextStyle(
+                        color: Colors.red,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+          ),
           const SizedBox(height: 16),
           Divider(color: theme.borderLightGray),
           const SizedBox(height: 4),
@@ -310,33 +324,49 @@ class LoginPageView extends GetView<LoginController> {
           top: BorderSide(color: theme.borderLightGray),
         ),
       ),
-      child: ElevatedButton(
-        onPressed: controller.login,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: theme.primaryColor,
-          foregroundColor: theme.textWhiteLight,
-          minimumSize: const Size.fromHeight(60),
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          elevation: 3,
-          shape: const StadiumBorder(),
-        ),
-        child: Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Sign In to Finance',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+      child: Obx(
+        () => ElevatedButton(
+          onPressed: controller.isLoading.value ? null : controller.login,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: theme.primaryColor,
+            foregroundColor: theme.textWhiteLight,
+            disabledBackgroundColor: theme.primaryColor.withValues(alpha: 0.65),
+            minimumSize: const Size.fromHeight(60),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            elevation: 3,
+            shape: const StadiumBorder(),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  controller.isLoading.value
+                      ? 'Signing in...'
+                      : 'Sign In to Finance',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w500),
+                ),
               ),
-            ),
-            CircleAvatar(
-              radius: 21,
-              backgroundColor: theme.secondaryColor,
-              child: Icon(
-                Icons.arrow_forward,
-                color: theme.textWhiteLight,
-              ),
-            ),
-          ],
+              if (controller.isLoading.value)
+                const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              else
+                CircleAvatar(
+                  radius: 21,
+                  backgroundColor: theme.secondaryColor,
+                  child: Icon(
+                    Icons.arrow_forward,
+                    color: theme.textWhiteLight,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

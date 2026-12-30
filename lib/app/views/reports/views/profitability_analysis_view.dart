@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 
 import '../../../controllers/reports/profitability_analysis_controller.dart';
 import '../../../theme/app_theme.dart';
-import '../../dashboard/dashboard_navigation_bar.dart';
 import '../widgets/report_page_header.dart';
 
 class ProfitabilityAnalysisView
@@ -16,7 +15,6 @@ class ProfitabilityAnalysisView
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      bottomNavigationBar: const DashboardNavigationBar(),
       body: SafeArea(
         child: Column(
           children: [

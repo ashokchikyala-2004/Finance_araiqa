@@ -11,6 +11,7 @@ import '../helpers/helper_check_internet.dart';
 import '../custome_widgets/logout.dart';
 import '../helpers/secure_store.dart';
 import '../helpers/shared_preferences.dart';
+import 'endpoints.dart';
 
 class ApiService {
   static bool isRefreshing = false;
@@ -188,13 +189,18 @@ class ApiService {
               // );
 
               consolePrint("Resonse NULL : ${error.message}");
-              return;
+              return handler.next(error);
             }
             if (error.response?.statusCode == 500) {
               errorToast("somthing_wrng_try_again".tr);
-              return;
+              return handler.next(error);
             }
             if (error.response?.statusCode == 401) {
+              final isLoginRequest =
+                  error.requestOptions.path.contains(EndPoints.apipostlogin);
+              if (isLoginRequest) {
+                return handler.next(error);
+              }
               // Token Invalid - Just Logout
               // await Get.dialog(
               //   CustomConfirmationDialog(
@@ -210,7 +216,7 @@ class ApiService {
               //   barrierDismissible: false, // Prevents closing the dialog by tapping outside
               // );
               logout();
-              return;
+              return handler.next(error);
             }
             // if (error.response?.statusCode == 303) {
             //   // AccessToken Expired - Get new AccessToken by using Refresh Token.
@@ -300,13 +306,13 @@ class ApiService {
         return response;
       } catch (error) {
         // fnHandleControllerException(error, stackTrace, "ApiService", "post");
-        return null; // or rethrow the error based on your need
+        rethrow;
       }
     } else {
       if (isInternetDialouge || true) {
         Get.dialog(
           const NoInternetConnection(),
-          barrierColor: const Color(0xFF000000).withOpacity(0.7),
+          barrierColor: const Color(0xFF000000).withValues(alpha: 0.7),
           barrierDismissible:
               false, // Prevents closing the dialog by tapping outside
         );
@@ -337,7 +343,7 @@ class ApiService {
         return response;
       } catch (error) {
         // fnHandleControllerException(error, stackTrace, "ApiService", "post");
-        return null; // or rethrow the error based on your need
+        return null;
       }
     } else {
       consolePrint("Internet failed");
@@ -345,7 +351,7 @@ class ApiService {
       if (isInternetDialouge || true) {
         Get.dialog(
           const NoInternetConnection(),
-          barrierColor: const Color(0xFF000000).withOpacity(0.7),
+          barrierColor: const Color(0xFF000000).withValues(alpha: 0.7),
           barrierDismissible:
               false, // Prevents closing the dialog by tapping outside
         );
@@ -375,7 +381,7 @@ class ApiService {
       return response;
     } catch (error) {
       // fnHandleControllerException(error, stackTrace, "ApiService", "post");
-      return null; // or rethrow the error based on your need
+      rethrow;
     }
   }
 
@@ -399,7 +405,7 @@ class ApiService {
       return response;
     } catch (error) {
       // fnHandleControllerException(error, stackTrace, "ApiService", "post");
-      return null; // or rethrow the error based on your need
+      rethrow;
     }
   }
 

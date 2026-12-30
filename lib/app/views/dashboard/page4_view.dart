@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/dashboard/dashboard_controller.dart';
+import '../../custome_widgets/logout.dart';
 import '../../routes/app_routes.dart';
 import '../../theme/app_theme.dart';
 
@@ -57,13 +58,6 @@ class Page4View extends GetView<DashboardController> {
       description: 'Analyze sales & profitability by item',
       colorIndex: 2,
       route: Routes.profitabilityAnalysis,
-    ),
-    _FinanceReport(
-      icon: Icons.compare_arrows,
-      title: 'Budget vs Actual',
-      description: 'Variance against FY 2026 budgets',
-      colorIndex: 3,
-      route: Routes.budgetVsActual,
     ),
   ];
 
@@ -170,6 +164,15 @@ class Page4View extends GetView<DashboardController> {
             ),
           ),
           const SizedBox(width: 8),
+          IconButton(
+            tooltip: 'Logout',
+            onPressed: logout,
+            icon: Icon(
+              Icons.logout,
+              color: theme.textLightBlue,
+              size: 20,
+            ),
+          ),
           SizedBox(
             width: 32,
             height: 32,

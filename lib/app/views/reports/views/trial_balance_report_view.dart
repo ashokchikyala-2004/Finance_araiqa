@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 
 import '../../../controllers/reports/trial_balance_report_controller.dart';
 import '../../../theme/app_theme.dart';
-import '../../dashboard/dashboard_navigation_bar.dart';
 import '../widgets/report_page_header.dart';
 
 class TrialBalanceReportView extends GetView<TrialBalanceReportController> {
@@ -15,7 +14,6 @@ class TrialBalanceReportView extends GetView<TrialBalanceReportController> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      bottomNavigationBar: const DashboardNavigationBar(),
       body: SafeArea(
         child: Column(
           children: [
@@ -53,26 +51,6 @@ class TrialBalanceReportView extends GetView<TrialBalanceReportController> {
                           ],
                         ),
                       ),
-                      OutlinedButton(
-                        onPressed: () {},
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.bgLight,
-                          side: BorderSide(color: theme.borderLightGray),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        child: Text(
-                          'Print',
-                          style: TextStyle(
-                            color: theme.primaryColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
                       OutlinedButton(
                         onPressed: () {},
                         style: OutlinedButton.styleFrom(
@@ -194,27 +172,173 @@ class TrialBalanceReportView extends GetView<TrialBalanceReportController> {
   }
 
   Widget _balancesCard(CustomTheme theme) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: AppColors.bgLight,
-        border: Border.all(color: theme.borderLightGray),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        children: [
-          _BalanceRow(
-            label: '1010 · Cash & Bank',
-            value: 'Dr 142,850.00',
-            valueColor: theme.textGreen,
-            theme: theme,
+    return Obx(() {
+      if (controller.isLoading.value) {
+        return Container(
+          padding: const EdgeInsets.all(24),
+          alignment: Alignment.center,
+          child: const CircularProgressIndicator(),
+        );
+      }
+      if (controller.errorMessage.value.isNotEmpty) {
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.bgLight,
+            border: Border.all(color: theme.borderLightGray),
+            borderRadius: BorderRadius.circular(14),
           ),
-          Divider(height: 1, color: theme.borderLightGray),
-          _BalanceRow(
-            label: '2010 · Accounts Payable',
-            value: 'Cr 19,450.00',
-            valueColor: theme.errorColor,
-            theme: theme,
+          child: Text(
+            controller.errorMessage.value,
+            style: TextStyle(color: theme.errorColor),
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.bgLight,
+              border: Border.all(color: theme.borderLightGray),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Wrap(
+              spacing: 18,
+              runSpacing: 8,
+              children: [
+                _SummaryItem(
+                  label: 'Total Debits',
+                  value: _formatAmount(controller.totalDebits.value),
+                  theme: theme,
+                ),
+                _SummaryItem(
+                  label: 'Total Credits',
+                  value: _formatAmount(controller.totalCredits.value),
+                  theme: theme,
+                ),
+                _SummaryItem(
+                  label: 'Difference',
+                  value: _formatAmount(controller.difference.value),
+                  theme: theme,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.bgLight,
+              border: Border.all(color: theme.borderLightGray),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: controller.records.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      'No trial balance records found.',
+                      style: TextStyle(color: theme.textLightGray),
+                    ),
+                  )
+                : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: DataTable(
+                      columns: const [
+                        DataColumn(label: Text('Account Code')),
+                        DataColumn(label: Text('Account Name')),
+                        DataColumn(label: Text('Opening Debit')),
+                        DataColumn(label: Text('Opening Credit')),
+                        DataColumn(label: Text('Debit')),
+                        DataColumn(label: Text('Credit')),
+                      ],
+                      rows: [
+                        for (final record in controller.records)
+                          DataRow(cells: [
+                            DataCell(Text(_recordText(record, [
+                              'account_code',
+                              'sub_group_code',
+                              'subGroupCode',
+                              'accountCode',
+                              'code'
+                            ]))),
+                            DataCell(Text(_recordText(record, [
+                              'account_name',
+                              'sub_group_name',
+                              'subGroupName',
+                              'accountName',
+                              'name'
+                            ]))),
+                            DataCell(Text(_formatAmount(_recordNumber(
+                                record, ['opening_debit', 'openingDebit'])))),
+                            DataCell(Text(_formatAmount(_recordNumber(
+                                record, ['opening_credit', 'openingCredit'])))),
+                            DataCell(Text(_formatAmount(
+                                _recordNumber(record, ['debit'])))),
+                            DataCell(Text(_formatAmount(
+                                _recordNumber(record, ['credit'])))),
+                          ]),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+String _recordText(Map<String, dynamic> record, List<String> keys) {
+  for (final key in keys) {
+    if (record[key] != null) return record[key].toString();
+  }
+  return '';
+}
+
+double _recordNumber(Map<String, dynamic> record, List<String> keys) {
+  for (final key in keys) {
+    final value = record[key];
+    if (value is num) return value.toDouble();
+    if (value != null) return double.tryParse(value.toString()) ?? 0;
+  }
+  return 0;
+}
+
+String _formatAmount(double value) {
+  return value.toStringAsFixed(2);
+}
+
+class _SummaryItem extends StatelessWidget {
+  const _SummaryItem({
+    required this.label,
+    required this.value,
+    required this.theme,
+  });
+
+  final String label;
+  final String value;
+  final CustomTheme theme;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 140,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(color: theme.textLightGray, fontSize: 12),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            style: TextStyle(
+              color: theme.textDefault,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -321,47 +445,4 @@ InputDecoration _fieldDecoration(CustomTheme theme) {
       borderSide: BorderSide(color: theme.primaryColor),
     ),
   );
-}
-
-class _BalanceRow extends StatelessWidget {
-  const _BalanceRow({
-    required this.label,
-    required this.value,
-    required this.valueColor,
-    required this.theme,
-  });
-
-  final String label;
-  final String value;
-  final Color valueColor;
-  final CustomTheme theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: theme.textDefault,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              color: valueColor,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

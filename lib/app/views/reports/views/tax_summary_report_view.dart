@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 
 import '../../../controllers/reports/tax_summary_report_controller.dart';
 import '../../../theme/app_theme.dart';
-import '../../dashboard/dashboard_navigation_bar.dart';
 import '../widgets/report_page_header.dart';
 
 class TaxSummaryReportView extends GetView<TaxSummaryReportController> {
@@ -15,7 +14,6 @@ class TaxSummaryReportView extends GetView<TaxSummaryReportController> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      bottomNavigationBar: const DashboardNavigationBar(),
       body: SafeArea(
         child: Column(
           children: [
